@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Use Go 1.21 or later. CI tests Go 1.21.13 and 1.25.5 on Linux, macOS and
+Use Go 1.21 or later. CI tests Go 1.21.13 and 1.25.5 on Linux, macOS 26 (Intel) and
 Windows. The [orders example](examples/orders) has its own module and a
 relative `replace` directive that points to the root of this checkout.
 
