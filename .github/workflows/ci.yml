@@ -51,7 +51,17 @@ jobs:
       - run: go vet ./...
       - name: Run tests
         if: runner.os != 'Linux' || matrix.go != '1.25.5'
-        run: go test -count=1 -v ./...
+        run: |
+          set -o pipefail
+          log=$(mktemp)
+          if ! go test -count=1 -v ./... 2>&1 | tee "$log"; then
+            awk '/--- FAIL: |^panic: |^[[:space:]]+[^ ]+_test\.go:[0-9]+:/ {
+              sub(/\r$/, "")
+              gsub(/%/, "%25")
+              print "::error::" substr($0, 1, 512)
+            }' "$log"
+            exit 1
+          fi
       - name: Test and require at least 95% statement coverage
         if: runner.os == 'Linux' && matrix.go == '1.25.5'
         run: |
