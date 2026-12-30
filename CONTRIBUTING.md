@@ -35,6 +35,9 @@ so run both sets of tests.
 - Linux CI runs `go test -race -shuffle=on -count=5 ./...` in each module.
   The Go 1.25.5 Linux job requires at least 95% total statement coverage
   in the root module.
+- On macOS, the Go 1.21 job uses the system linker to include `LC_UUID`
+  in test binaries. To reproduce it locally, run
+  `go test -ldflags=-linkmode=external ./...` with Xcode Command Line Tools installed.
 - See [Testing](README.md#testing) for coverage commands and the optional
   fuzz, soak and benchmark suites. Include comparable before and after
   results for changes that affect logging performance.

@@ -49,13 +49,18 @@ jobs:
             exit 1
           fi
       - run: go vet ./...
+      - name: Use the macOS linker for Go 1.21 test binaries
+        if: runner.os == 'macOS' && matrix.go == '1.21.13'
+        # Go 1.21's internal linker omits LC_UUID, which newer macOS loaders require.
+        run: echo 'GOFLAGS=-ldflags=-linkmode=external' >> "$GITHUB_ENV"
       - name: Run tests
         if: runner.os != 'Linux' || matrix.go != '1.25.5'
         run: |
           set -o pipefail
           log=$(mktemp)
           if ! go test -count=1 ./... 2>&1 | tee "$log"; then
-            awk '/--- FAIL: |^panic: |^[[:space:]]+[^ ]+_test\.go:[0-9]+:/ {
+            awk '/^ok[[:space:]]/ { next }
+            ++lines <= 10 || /--- FAIL: |^panic: |^[[:space:]]+[^ ]+_test\.go:[0-9]+:/ {
               sub(/\r$/, "")
               gsub(/%/, "%25")
               print "::error::" substr($0, 1, 512)
