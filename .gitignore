@@ -1,0 +1,21 @@
+# Binaries and test artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+
+# Go workspace/cache files
+go.work
+go.work.sum
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime logs
+*.log

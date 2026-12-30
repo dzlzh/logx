@@ -1,0 +1,102 @@
+name: logx
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Extended Linux checks
+        required: true
+        type: choice
+        options: [fuzz, soak, benchmark, all]
+        default: fuzz
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ['1.21.13', '1.25.5']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+      - name: Check formatting
+        if: runner.os == 'Linux' && matrix.go == '1.25.5'
+        run: |
+          files=$(gofmt -l .)
+          if [[ -n "$files" ]]; then
+            printf '%s\n' "$files"
+            exit 1
+          fi
+      - run: go vet ./...
+      - name: Run tests
+        if: runner.os != 'Linux' || matrix.go != '1.25.5'
+        run: go test -count=1 -v ./...
+      - name: Test and require at least 95% statement coverage
+        if: runner.os == 'Linux' && matrix.go == '1.25.5'
+        run: |
+          go test -count=1 -v -coverprofile=coverage.out ./...
+          go tool cover -func=coverage.out
+          awk 'NR > 1 { total += $2; if ($3 > 0) covered += $2 }
+               END { exit (total == 0 || 100 * covered < 95 * total) }' coverage.out
+      - name: Check for races
+        if: runner.os == 'Linux'
+        run: go test -race -shuffle=on -count=5 ./...
+      - name: Check the standalone orders module
+        working-directory: examples/orders
+        run: |
+          go vet -mod=readonly ./...
+          go test -mod=readonly -count=1 -v ./...
+      - name: Check the orders example for races
+        if: runner.os == 'Linux'
+        working-directory: examples/orders
+        run: go test -mod=readonly -race -shuffle=on -count=5 ./...
+
+  extended:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.25.5'
+      - name: Fuzz each target for a minute
+        if: inputs.suite == 'fuzz' || inputs.suite == 'all'
+        run: |
+          for target in FuzzBackupName FuzzBackupTime; do
+            go test -run '^$' -fuzz="^${target}$" -fuzztime=60s -parallel=2 ./internal/output
+          done
+          for target in FuzzRedaction FuzzSampling; do
+            go test -run '^$' -fuzz="^${target}$" -fuzztime=60s -parallel=2 .
+          done
+      - name: Soak both backends for ten minutes
+        if: inputs.suite == 'soak' || inputs.suite == 'all'
+        env:
+          LOGX_SOAK_DURATION: 10m
+        run: go test -run '^TestRuntimeSoak$' -count=1 -timeout=15m -v
+      - name: Benchmark without competing test workloads
+        if: inputs.suite == 'benchmark' || inputs.suite == 'all'
+        run: go test -run '^$' -bench=. -benchmem -cpu=1,4,8 -count=5 -timeout=20m ./...
