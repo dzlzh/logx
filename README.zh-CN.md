@@ -20,6 +20,19 @@
 go get github.com/dzlzh/logx@v0.1.0-rc.1
 ```
 
+### Apple Silicon 上的 macOS 26
+
+在 macOS 26.7.3 上，Go 1.21.13 默认启用 cgo 时可以编译快速开始示例，但程序启动时 `dyld` 报错 `missing LC_UUID load command`。只导入标准库 `net` 的程序也复现了这个问题。Go 1.25.5 使用默认设置通过了验证。
+
+如果使用 Go 1.21.13，请安装 Xcode Command Line Tools，并在构建应用和运行测试时使用系统链接器。
+
+```bash
+go build -ldflags=-linkmode=external .
+go test -ldflags=-linkmode=external ./...
+```
+
+运行快速开始示例时可使用 `go run -ldflags=-linkmode=external .`。在 [Apple Silicon 原生验证](CONTRIBUTING.md#verifying-a-release-on-apple-silicon)中，设置 `CGO_ENABLED=0` 也通过了测试。仅当应用和依赖都不需要 cgo 时，才考虑使用此设置。
+
 ## 快速开始
 
 ```go

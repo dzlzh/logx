@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Documented the [system linker workaround](README.md#macos-26-on-apple-silicon)
+  for the Go 1.21.13 `missing LC_UUID` startup error on macOS 26 arm64.
+  Added a [native release check](CONTRIBUTING.md#verifying-a-release-on-apple-silicon)
+  for both modules and the quickstart installed from the public Go proxy.
+
 ## v0.1.0-rc.1
 
 The first release candidate for `github.com/dzlzh/logx` targets Go 1.21 and

@@ -20,6 +20,25 @@ To install the [release candidate](CHANGELOG.md) in an existing Go module, pin t
 go get github.com/dzlzh/logx@v0.1.0-rc.1
 ```
 
+### macOS 26 on Apple Silicon
+
+On macOS 26.7.3, the quickstart compiled with Go 1.21.13 and cgo enabled.
+At startup, `dyld` reported `missing LC_UUID load command`. A program importing
+only `net` reproduced the error. Both ran with the default settings in Go 1.25.5.
+
+If you use Go 1.21.13, install Xcode Command Line Tools and use the system
+linker when building your application or running tests.
+
+```bash
+go build -ldflags=-linkmode=external .
+go test -ldflags=-linkmode=external ./...
+```
+
+For the quickstart, use `go run -ldflags=-linkmode=external .`. The
+[native release check](CONTRIBUTING.md#verifying-a-release-on-apple-silicon)
+also passed with `CGO_ENABLED=0`. Only use that setting if your application
+and its dependencies can run without cgo.
+
 ## Quickstart
 
 ```go

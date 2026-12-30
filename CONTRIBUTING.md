@@ -35,12 +35,36 @@ so run both sets of tests.
 - Linux CI runs `go test -race -shuffle=on -count=5 ./...` in each module.
   The Go 1.25.5 Linux job requires at least 95% total statement coverage
   in the root module.
-- On macOS, the Go 1.21 job uses the system linker to include `LC_UUID`
-  in test binaries. To reproduce it locally, run
-  `go test -ldflags=-linkmode=external ./...` with Xcode Command Line Tools installed.
+- On macOS, the Go 1.21 job uses the system linker. To reproduce it, run
+  `go test -ldflags=-linkmode=external ./...` in each module. See
+  [Verifying a release on Apple Silicon](#verifying-a-release-on-apple-silicon)
+  for the separate native check.
 - See [Testing](README.md#testing) for coverage commands and the optional
   fuzz, soak and benchmark suites. Include comparable before and after
   results for changes that affect logging performance.
+
+## Verifying a release on Apple Silicon
+
+Use a native arm64 shell on macOS 26 with Xcode Command Line Tools installed.
+From the repository root, run the following command twice, first with Go
+1.25.5 on `PATH` and then with Go 1.21.13.
+
+```bash
+bash scripts/check-macos-arm64.sh v0.1.0-rc.1
+```
+
+The script exports the locally available tag into a temporary directory and
+checks both modules. It also installs the published version from
+`proxy.golang.org` in a fresh consumer module with no workspace or `replace`.
+It compares the two README quickstarts, runs their shared example and tests
+a control program importing only `net`. Each binary reports its Mach-O
+`LC_UUID` status and exit code.
+
+Go 1.25.5 must pass with default settings. Go 1.21 also runs with the system
+linker and, as a diagnostic, with cgo disabled. Only the Go 1.21.13 default
+build can report `KNOWN_LC_UUID` for the specific loader abort. The system
+linker must still pass every check. A `FAIL` makes the script exit nonzero.
+Record both runs with the tag, commit, macOS version and Go versions.
 
 ## Pull requests
 
