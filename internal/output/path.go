@@ -51,11 +51,17 @@ func resolvePath(path string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if info.Mode()&os.ModeSymlink != 0 {
+		// On Windows, EvalSymlinks also expands short names (e.g. RUNNER~1).
+		// Normalize existing components on both sides of a link before a
+		// missing child makes it impossible to resolve the complete path.
+		link := info.Mode()&os.ModeSymlink != 0
+		if link || runtime.GOOS == "windows" {
 			resolved, err = filepath.EvalSymlinks(resolved)
 			if err != nil {
 				return "", err
 			}
+		}
+		if link {
 			info, err = os.Stat(resolved)
 			if err != nil {
 				return "", err

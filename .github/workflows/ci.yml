@@ -54,7 +54,7 @@ jobs:
         run: |
           set -o pipefail
           log=$(mktemp)
-          if ! go test -count=1 -v ./... 2>&1 | tee "$log"; then
+          if ! go test -count=1 ./... 2>&1 | tee "$log"; then
             awk '/--- FAIL: |^panic: |^[[:space:]]+[^ ]+_test\.go:[0-9]+:/ {
               sub(/\r$/, "")
               gsub(/%/, "%25")

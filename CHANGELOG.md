@@ -28,6 +28,8 @@ later. Follow the [installation guide](README.md#installation) or run the
   `Z` alongside existing local-time names. Check output paths for overlapping
   backup names. Rotation retries now preserve the original file permissions
   when opening the replacement file initially fails.
+- On Windows, paths through short directory names and symbolic links now
+  conflict when they refer to the same log file, even before the file exists.
 
 See the [migration table](README.md#migration) for the full API changes.
 

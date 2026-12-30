@@ -45,6 +45,15 @@ func TestRejectPathConflictsBeforeCreatingDirectories(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "new")
 	path := filepath.Join(root, "app.log")
+	// The Windows temporary directory can contain a short name even
+	// when the new directory and log file do not exist yet.
+	parent, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := resolvePath(path); err != nil || got != filepath.Join(parent, "new", "app.log") {
+		t.Fatalf("expected canonical parent %q, got %q, err = %v", parent, got, err)
+	}
 	for _, alias := range aliasesFromWorkingDir(t, path) {
 		checkConflict(t, path, alias)
 	}
