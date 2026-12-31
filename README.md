@@ -14,10 +14,10 @@
 
 ## Installation
 
-To install the [release candidate](CHANGELOG.md) in an existing Go module, pin the exact version. Check the [repository tags](https://github.com/dzlzh/logx/tags) for availability.
+Run this command from your Go module to install logx v0.1.0.
 
 ```bash
-go get github.com/dzlzh/logx@v0.1.0-rc.1
+go get github.com/dzlzh/logx@v0.1.0
 ```
 
 ### macOS 26 on Apple Silicon

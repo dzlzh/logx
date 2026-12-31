@@ -14,10 +14,10 @@
 
 ## 安装
 
-在已有 Go 模块中安装[候选版本](CHANGELOG.md)时，请指定完整版本号。可在[仓库标签](https://github.com/dzlzh/logx/tags)中查看已发布的版本。
+在 Go 模块目录中执行以下命令安装 logx v0.1.0。
 
 ```bash
-go get github.com/dzlzh/logx@v0.1.0-rc.1
+go get github.com/dzlzh/logx@v0.1.0
 ```
 
 ### Apple Silicon 上的 macOS 26

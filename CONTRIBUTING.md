@@ -50,7 +50,7 @@ From the repository root, run the following command twice, first with Go
 1.25.5 on `PATH` and then with Go 1.21.13.
 
 ```bash
-bash scripts/check-macos-arm64.sh v0.1.0-rc.1
+bash scripts/check-macos-arm64.sh v0.1.0
 ```
 
 The script exports the locally available tag into a temporary directory and
@@ -81,11 +81,11 @@ Record both runs with the tag, commit, macOS version and Go versions.
 
 ## Version policy
 
-The first planned release is `v0.1.0`. Start with `v0.1.0-rc.1` and use
-`v0.1.0-rc.2` or later candidates if fixes need another round of testing.
-Before the final release, verify the candidate on all three CI platforms
-and install its exact tag in a clean consumer module without a local
-`replace` or Go workspace.
+The first release is [v0.1.0](CHANGELOG.md#v010). Before publishing a
+release, verify the candidate on all three CI platforms and install its
+exact tag in a clean consumer module without a local `replace` or Go
+workspace. After publishing, repeat the installation with the final tag.
+Keep published tags unchanged and use a new version for fixes.
 
 - Patch releases in the `v0.1.x` series contain backward-compatible fixes.
 - New features and documented interface changes go into the next minor

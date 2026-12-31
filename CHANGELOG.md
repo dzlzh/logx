@@ -1,17 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.1.0
 
-- Documented the [system linker workaround](README.md#macos-26-on-apple-silicon)
-  for the Go 1.21.13 `missing LC_UUID` startup error on macOS 26 arm64.
-  Added a [native release check](CONTRIBUTING.md#verifying-a-release-on-apple-silicon)
-  for both modules and the quickstart installed from the public Go proxy.
-
-## v0.1.0-rc.1
-
-The first release candidate for `github.com/dzlzh/logx` targets Go 1.21 and
-later. Follow the [installation guide](README.md#installation) or run the
+Released 2026-12-31 for Go 1.21 and later. Follow the
+[installation guide](README.md#installation) or run the
 [orders example](README.md#run-the-orders-example) from a local checkout.
+
+Users of `v0.1.0-rc.1` can update without changing application code.
+The Go sources and dependencies are unchanged. This release adds a
+[native Apple Silicon check](CONTRIBUTING.md#verifying-a-release-on-apple-silicon)
+for both modules and the quickstart installed from the public Go proxy.
 
 ### Features
 
@@ -42,6 +40,9 @@ See the [migration table](README.md#migration) for the full API changes.
 
 ### Known limitations
 
+- On macOS 26 arm64, binaries built with Go 1.21.13 and cgo enabled can
+  fail at startup with `missing LC_UUID load command`. Use the
+  [system linker workaround](README.md#macos-26-on-apple-silicon).
 - Output writes are synchronous. A slow destination can delay the caller.
   Each log file and its backups need a single owner across runtimes and processes.
 - Redaction works on structured fields. Keep sensitive values out of free-form
@@ -49,4 +50,8 @@ See the [migration table](README.md#migration) for the full API changes.
 - Wait for application logging to finish before calling `Close()`. Records
   still resolving their fields when shutdown starts can be discarded.
 
-See the [version policy](CONTRIBUTING.md#version-policy) for the path to `v0.1.0`.
+## v0.1.0-rc.1
+
+Released 2026-12-30. The [first release candidate](https://github.com/dzlzh/logx/tree/v0.1.0-rc.1)
+introduced the structured logging API, both backends, redaction, sampling
+and multi-output file rotation described above.
